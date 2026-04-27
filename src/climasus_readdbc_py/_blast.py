@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from climasus_readdbc._blast import (
+    BACKEND,
     _DISTLEN,
     _LENLEN,
     _LITLEN,
@@ -12,6 +13,7 @@ from climasus_readdbc._blast import (
 )
 
 __all__ = [
+    "BACKEND",
     "BlastError",
     "blast_decompress",
     "_construct",
