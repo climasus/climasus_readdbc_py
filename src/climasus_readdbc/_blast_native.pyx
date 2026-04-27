@@ -113,6 +113,36 @@ _lit_count, _lit_symbol = _construct(_LITLEN)
 _len_count, _len_symbol = _construct(_LENLEN)
 _dist_count, _dist_symbol = _construct(_DISTLEN)
 
+cdef int _lit_count_c[14]
+cdef int _len_count_c[14]
+cdef int _dist_count_c[14]
+cdef int _lit_symbol_c[256]
+cdef int _len_symbol_c[16]
+cdef int _dist_symbol_c[64]
+
+
+cdef void _copy_int_list(list source, int* dest, Py_ssize_t max_len) except *:
+    cdef Py_ssize_t i
+    cdef Py_ssize_t n = len(source)
+    if n > max_len:
+        raise BlastError("internal Huffman table too large")
+    for i in range(max_len):
+        dest[i] = 0
+    for i in range(n):
+        dest[i] = <int>source[i]
+
+
+cdef void _init_c_tables() except *:
+    _copy_int_list(_lit_count, _lit_count_c, 14)
+    _copy_int_list(_len_count, _len_count_c, 14)
+    _copy_int_list(_dist_count, _dist_count_c, 14)
+    _copy_int_list(_lit_symbol, _lit_symbol_c, 256)
+    _copy_int_list(_len_symbol, _len_symbol_c, 16)
+    _copy_int_list(_dist_symbol, _dist_symbol_c, 64)
+
+
+_init_c_tables()
+
 
 # ── Bit reader ──────────────────────────────────────────────────────────
 
@@ -191,6 +221,47 @@ cdef class _BitReader:
         raise BlastError("incomplete Huffman code")
 
 
+cdef inline int _decode_table(_BitReader reader, int* count, int* symbol) except -1:
+    cdef unsigned int bitbuf = reader._bitbuf
+    cdef int left = reader._bitcnt
+    cdef int code = 0
+    cdef int first = 0
+    cdef int index = 0
+    cdef int length = 1
+    cdef int next_idx = 1
+    cdef int cnt
+    cdef Py_ssize_t data_len = len(reader._data)
+
+    while True:
+        while left > 0:
+            left -= 1
+            code |= (bitbuf & 1) ^ 1
+            bitbuf >>= 1
+            cnt = count[next_idx]
+            next_idx += 1
+            if code < first + cnt:
+                reader._bitbuf = bitbuf
+                reader._bitcnt = (reader._bitcnt - length) & 7
+                return symbol[index + (code - first)]
+            index += cnt
+            first += cnt
+            first <<= 1
+            code <<= 1
+            length += 1
+
+        left = (_MAXBITS + 1) - length
+        if left == 0:
+            break
+        if reader._pos >= data_len:
+            raise BlastError("unexpected end of compressed input")
+        bitbuf = reader._data[reader._pos]
+        reader._pos += 1
+        if left > 8:
+            left = 8
+
+    raise BlastError("incomplete Huffman code")
+
+
 # ── Public API ──────────────────────────────────────────────────────────
 
 @cython.locals(
@@ -256,14 +327,14 @@ def blast_decompress(data: bytes | memoryview) -> bytes:
     while True:
         if reader.bits(1):
             # ── Length / distance pair ──────────────────────────────────
-            sym = reader.decode(_len_count, _len_symbol)
+            sym = _decode_table(reader, _len_count_c, _len_symbol_c)
             length = _BASE[sym] + reader.bits(_EXTRA[sym])
             if length == 519:
                 break  # end-of-stream code
 
             # Distance extra bits depend on length (2 → always 2, else dict).
             dist_extra = 2 if length == 2 else dict_bits
-            dist = reader.decode(_dist_count, _dist_symbol) << dist_extra
+            dist = _decode_table(reader, _dist_count_c, _dist_symbol_c) << dist_extra
             dist += reader.bits(dist_extra)
             dist += 1
 
@@ -282,7 +353,7 @@ def blast_decompress(data: bytes | memoryview) -> bytes:
                     first = False
         else:
             # ── Literal byte ───────────────────────────────────────────
-            sym = reader.decode(_lit_count, _lit_symbol) if lit else reader.bits(8)
+            sym = _decode_table(reader, _lit_count_c, _lit_symbol_c) if lit else reader.bits(8)
             window[wnext] = sym
             output.append(sym)
             wnext += 1
