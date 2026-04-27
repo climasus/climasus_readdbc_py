@@ -13,6 +13,8 @@ Reference:
 
 from __future__ import annotations
 
+import cython
+
 _MAXBITS = 13
 _MAXWIN = 4096
 
@@ -185,6 +187,21 @@ class _BitReader:
 
 # ── Public API ──────────────────────────────────────────────────────────
 
+@cython.locals(
+    reader=object,
+    output=bytearray,
+    window=bytearray,
+    wnext=cython.Py_ssize_t,
+    first=cython.bint,
+    lit=cython.int,
+    dict_bits=cython.int,
+    sym=cython.int,
+    length=cython.int,
+    dist_extra=cython.int,
+    dist=cython.int,
+    src=cython.Py_ssize_t,
+    b=cython.int,
+)
 def blast_decompress(data: bytes | memoryview) -> bytes:
     """Descomprime um fluxo PKWare DCL Implode (blast / explode).
 
