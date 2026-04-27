@@ -18,6 +18,7 @@ if USE_CYTHON:
                 Extension(
                     "climasus_readdbc._blast_native",
                     ["src/climasus_readdbc/_blast_native.pyx"],
+                    optional=True,
                 )
             ],
             compiler_directives={
