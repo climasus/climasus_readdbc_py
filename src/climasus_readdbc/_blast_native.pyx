@@ -265,7 +265,6 @@ cdef inline int _decode_table(_BitReader reader, int* count, int* symbol) except
 # ── Public API ──────────────────────────────────────────────────────────
 
 @cython.locals(
-    reader=object,
     output=bytearray,
     wnext=cython.Py_ssize_t,
     first=cython.bint,
@@ -308,6 +307,7 @@ def blast_decompress(data: bytes | memoryview) -> bytes:
         >>> raw_records = blast_decompress(raw[header_size + 4:])
     """
     cdef unsigned char window_c[4096]
+    cdef _BitReader reader
 
     data_buf = data if isinstance(data, bytes) else bytes(data)
     reader = _BitReader(data_buf)
