@@ -116,22 +116,26 @@ _dist_count, _dist_symbol = _construct(_DISTLEN)
 
 # ── Bit reader ──────────────────────────────────────────────────────────
 
-class _BitReader:
+cdef class _BitReader:
     """Read bits from a bytes buffer, LSB first."""
 
-    __slots__ = ("_data", "_pos", "_bitbuf", "_bitcnt")
+    cdef bytes _data
+    cdef Py_ssize_t _pos
+    cdef unsigned int _bitbuf
+    cdef int _bitcnt
 
-    def __init__(self, data: bytes | memoryview) -> None:
+    def __init__(self, bytes data) -> None:
         self._data = data
         self._pos = 0
         self._bitbuf = 0
         self._bitcnt = 0
 
-    def bits(self, need: int) -> int:
+    cpdef int bits(self, int need) except -1:
         """Return *need* bits from the input stream."""
-        val = self._bitbuf
+        cdef unsigned int val = self._bitbuf
+        cdef Py_ssize_t data_len = len(self._data)
         while self._bitcnt < need:
-            if self._pos >= len(self._data):
+            if self._pos >= data_len:
                 raise BlastError("unexpected end of compressed input")
             val |= self._data[self._pos] << self._bitcnt
             self._pos += 1
@@ -140,20 +144,22 @@ class _BitReader:
         self._bitcnt -= need
         return val & ((1 << need) - 1)
 
-    def decode(self, count: list[int], symbol: list[int]) -> int:
+    cpdef int decode(self, list count, list symbol) except -1:
         """Decode one Huffman symbol using *count*/*symbol* tables.
 
         Codes are stored bit-reversed in the stream; this function inverts
         each bit to allow simple integer comparisons during canonical
         decoding (see blast.c ``decode()``).
         """
-        bitbuf = self._bitbuf
-        left = self._bitcnt
-        code = 0
-        first = 0
-        index = 0
-        length = 1
-        next_idx = 1  # start at count[1]
+        cdef unsigned int bitbuf = self._bitbuf
+        cdef int left = self._bitcnt
+        cdef int code = 0
+        cdef int first = 0
+        cdef int index = 0
+        cdef int length = 1
+        cdef int next_idx = 1  # start at count[1]
+        cdef int cnt
+        cdef Py_ssize_t data_len = len(self._data)
 
         while True:
             while left > 0:
@@ -175,7 +181,7 @@ class _BitReader:
             left = (_MAXBITS + 1) - length
             if left == 0:
                 break
-            if self._pos >= len(self._data):
+            if self._pos >= data_len:
                 raise BlastError("unexpected end of compressed input")
             bitbuf = self._data[self._pos]
             self._pos += 1
@@ -201,6 +207,7 @@ class _BitReader:
     dist=cython.int,
     src=cython.Py_ssize_t,
     b=cython.int,
+    data_buf=bytes,
 )
 def blast_decompress(data: bytes | memoryview) -> bytes:
     """Descomprime um fluxo PKWare DCL Implode (blast / explode).
@@ -230,7 +237,8 @@ def blast_decompress(data: bytes | memoryview) -> bytes:
         >>> header_size = struct.unpack_from("<H", raw, 8)[0]
         >>> raw_records = blast_decompress(raw[header_size + 4:])
     """
-    reader = _BitReader(data)
+    data_buf = data if isinstance(data, bytes) else bytes(data)
+    reader = _BitReader(data_buf)
     output = bytearray()
     window = bytearray(_MAXWIN)
     wnext = 0
