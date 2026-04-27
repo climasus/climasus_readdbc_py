@@ -267,7 +267,6 @@ cdef inline int _decode_table(_BitReader reader, int* count, int* symbol) except
 @cython.locals(
     reader=object,
     output=bytearray,
-    window=bytearray,
     wnext=cython.Py_ssize_t,
     first=cython.bint,
     lit=cython.int,
@@ -308,10 +307,11 @@ def blast_decompress(data: bytes | memoryview) -> bytes:
         >>> header_size = struct.unpack_from("<H", raw, 8)[0]
         >>> raw_records = blast_decompress(raw[header_size + 4:])
     """
+    cdef unsigned char window_c[4096]
+
     data_buf = data if isinstance(data, bytes) else bytes(data)
     reader = _BitReader(data_buf)
     output = bytearray()
-    window = bytearray(_MAXWIN)
     wnext = 0
     first = True  # True until the window has been filled at least once
 
@@ -344,8 +344,8 @@ def blast_decompress(data: bytes | memoryview) -> bytes:
             # Copy *length* bytes from *dist* bytes back in the window.
             for _ in range(length):
                 src = (wnext - dist) % _MAXWIN
-                b = window[src]
-                window[wnext] = b
+                b = window_c[src]
+                window_c[wnext] = <unsigned char>b
                 output.append(b)
                 wnext += 1
                 if wnext == _MAXWIN:
@@ -354,7 +354,7 @@ def blast_decompress(data: bytes | memoryview) -> bytes:
         else:
             # ── Literal byte ───────────────────────────────────────────
             sym = _decode_table(reader, _lit_count_c, _lit_symbol_c) if lit else reader.bits(8)
-            window[wnext] = sym
+            window_c[wnext] = <unsigned char>sym
             output.append(sym)
             wnext += 1
             if wnext == _MAXWIN:
