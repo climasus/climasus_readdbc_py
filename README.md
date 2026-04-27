@@ -5,7 +5,10 @@
 [![Python Versions](https://img.shields.io/pypi/pyversions/climasus_readdbc_py.svg)](https://pypi.org/project/climasus_readdbc_py/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Leitor puro-Python para arquivos `.dbc` do DATASUS — formato dBASE III com compressão PKWARE blast. Sem dependências C, sem compilador necessário.
+Leitor para arquivos `.dbc` do DATASUS: formato dBASE III com compressao
+PKWARE blast. A instalacao padrao usa wheels pre-compiladas quando
+disponiveis, sem exigir compilador do usuario final, e mantem fallback puro
+Python para plataformas sem wheel.
 
 ---
 
@@ -15,7 +18,10 @@ Leitor puro-Python para arquivos `.dbc` do DATASUS — formato dBASE III com com
 pip install climasus_readdbc_py
 ```
 
-**Requisitos:** Python ≥ 3.10, pandas ≥ 2.0
+**Requisitos:** Python >= 3.10, pandas >= 2.0
+
+As wheels publicadas incluem o backend Cython nativo. Em plataformas exoticas
+sem wheel compativel, o pacote continua importando com o backend puro Python.
 
 ---
 
@@ -30,11 +36,11 @@ df = climasus_readdbc_py.read_dbc("DOSP2023.dbc")
 # Ler arquivo .dbf comum
 df = climasus_readdbc_py.read_dbf("dados.dbf")
 
-# Descomprimir bytes brutos de um .dbc para .dbf
+# Converter bytes .dbc para .dbf
 with open("DOSP2023.dbc", "rb") as f:
-    compressed = f.read()
+    raw = f.read()
 
-raw_dbf_bytes = climasus_readdbc_py.blast_decompress(compressed)
+raw_dbf_bytes = climasus_readdbc_py.dbc_to_dbf(raw)
 ```
 
 `climasus_readdbc` continua disponível como alias legado para compatibilidade,
@@ -55,6 +61,29 @@ Os arquivos `.dbc` são distribuídos pelo [DATASUS](https://datasus.saude.gov.b
 ```
 
 A descompressão produz: `cabeçalho_dbf + registros_descomprimidos = DBF completo`.
+
+---
+
+## Performance
+
+A partir da v1.0.0, o pacote usa arquitetura dual-backend:
+
+- `native`: extensao Cython `_blast_native`, usada automaticamente quando a
+  wheel pre-compilada esta instalada;
+- `pure`: implementacao Python em `_blast_pure`, usada como fallback.
+
+O backend ativo pode ser inspecionado:
+
+```python
+from climasus_readdbc._blast import BACKEND
+
+print(BACKEND)  # "native" ou "pure"
+```
+
+No benchmark local com tres amostras reais de `dados/ftp_datasus_samples`, o
+backend nativo reduziu `dbc_to_dbf` de segundos para centenas de milissegundos.
+Os numeros finais estao registrados em `docs/perf-v1.0.0.md`, com
+byte-paridade absoluta contra v0.2.1.
 
 ---
 
