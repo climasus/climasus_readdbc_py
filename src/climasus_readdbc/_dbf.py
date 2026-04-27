@@ -248,6 +248,10 @@ def read_dbf_columns(
             unique_names.append(f.name)
 
     columns: dict[str, list[Any]] = {name: [] for name in unique_names}
+    field_specs = [
+        (field.length, columns[col_name].append)
+        for field, col_name in zip(fields, unique_names)
+    ]
 
     data_start = header_size
     max_records = (len(data) - data_start) // record_size
@@ -265,10 +269,10 @@ def read_dbf_columns(
             break
 
         field_offset = rec_offset + 1
-        for field, col_name in zip(fields, unique_names):
-            raw = data[field_offset : field_offset + field.length]
-            value = _parse_value(raw, field, encoding)
-            columns[col_name].append(value)
-            field_offset += field.length
+        for field_length, append_value in field_specs:
+            raw = data[field_offset : field_offset + field_length]
+            text = raw.decode(encoding, errors="replace").strip()
+            append_value(text if text else None)
+            field_offset += field_length
 
     return columns
