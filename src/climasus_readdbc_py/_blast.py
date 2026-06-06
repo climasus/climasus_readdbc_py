@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 from climasus_readdbc._blast import (
+    _DISTLEN,  # noqa: F401
+    _LENLEN,  # noqa: F401
+    _LITLEN,  # noqa: F401
     BACKEND,
-    _DISTLEN,
-    _LENLEN,
-    _LITLEN,
     BlastError,
-    _construct,
+    _construct,  # noqa: F401
     blast_decompress,
 )
 
@@ -16,8 +16,4 @@ __all__ = [
     "BACKEND",
     "BlastError",
     "blast_decompress",
-    "_construct",
-    "_LITLEN",
-    "_LENLEN",
-    "_DISTLEN",
 ]

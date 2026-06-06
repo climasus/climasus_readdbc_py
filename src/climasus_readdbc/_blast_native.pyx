@@ -17,6 +17,7 @@ import cython
 
 _MAXBITS = 13
 _MAXWIN = 4096
+_DEFAULT_MAX_OUTPUT = 128 * 1024 * 1024
 
 # ── Packed Huffman code lengths (from blast.c) ──────────────────────────
 # Each byte encodes (count, bit-length): count = (byte >> 4) + 1,
@@ -277,8 +278,13 @@ cdef inline int _decode_table(_BitReader reader, int* count, int* symbol) except
     src=cython.Py_ssize_t,
     b=cython.int,
     data_buf=bytes,
+    max_output_bytes=cython.Py_ssize_t,
 )
-def blast_decompress(data: bytes | memoryview) -> bytes:
+def blast_decompress(
+    data: bytes | memoryview,
+    *,
+    max_output_bytes: int = _DEFAULT_MAX_OUTPUT,
+) -> bytes:
     """Descomprime um fluxo PKWare DCL Implode (blast / explode).
 
     Implementação pura em Python do descompressor blast de Mark Adler
@@ -347,6 +353,11 @@ def blast_decompress(data: bytes | memoryview) -> bytes:
                 b = window_c[src]
                 window_c[wnext] = <unsigned char>b
                 output.append(b)
+                if len(output) > max_output_bytes:
+                    raise BlastError(
+                        f"Decompressed output exceeded {max_output_bytes} bytes. "
+                        "File may be corrupt or malicious. Use max_output_bytes= to increase the limit."
+                    )
                 wnext += 1
                 if wnext == _MAXWIN:
                     wnext = 0
@@ -356,6 +367,11 @@ def blast_decompress(data: bytes | memoryview) -> bytes:
             sym = _decode_table(reader, _lit_count_c, _lit_symbol_c) if lit else reader.bits(8)
             window_c[wnext] = <unsigned char>sym
             output.append(sym)
+            if len(output) > max_output_bytes:
+                raise BlastError(
+                    f"Decompressed output exceeded {max_output_bytes} bytes. "
+                    "File may be corrupt or malicious. Use max_output_bytes= to increase the limit."
+                )
             wnext += 1
             if wnext == _MAXWIN:
                 wnext = 0

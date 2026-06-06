@@ -170,6 +170,37 @@ class TestReadDBF:
         assert cols["VAL"] == ["AAA"]
         assert cols["VAL_1"] == ["BBB"]
 
+    def test_parse_fields_truncated_header_raises_dbferror(self):
+        """header_size > len(data) should raise DBFError, not IndexError."""
+        tiny = bytearray(b"\x03" + b"\x00" * 31)
+        struct.pack_into("<H", tiny, 8, 64)
+        struct.pack_into("<H", tiny, 10, 1)
+        with pytest.raises(DBFError, match="Corrupt DBF"):
+            read_dbf(bytes(tiny))
+
+    def test_duplicate_column_with_colliding_suffix(self):
+        """VAL_1, VAL, VAL should produce VAL_1, VAL, VAL_2."""
+        dbf = _make_dbf(
+            [("VAL_1", "C", 3), ("VAL", "C", 3), ("VAL", "C", 3)],
+            [["111", "222", "333"]],
+        )
+        df = read_dbf(dbf)
+        assert list(df.columns) == ["VAL_1", "VAL", "VAL_2"]
+        assert len(df.columns) == 3
+        assert df.iloc[0].tolist() == ["111", "222", "333"]
+
+    def test_truncated_records_warns(self):
+        dbf = bytearray(_make_dbf([("VAL", "C", 3)], [["AAA"], ["BBB"]]))
+        dbf = dbf[:-3]
+        with pytest.warns(UserWarning, match="header declares 2 records"):
+            cols = read_dbf_columns(bytes(dbf))
+        assert cols["VAL"] == ["AAA"]
+
+    def test_unknown_encoding_raises_dbferror(self):
+        dbf = _make_dbf([("VAL", "C", 3)], [["AAA"]])
+        with pytest.raises(DBFError, match="Unknown encoding"):
+            read_dbf(dbf, encoding="utf-99")
+
 
 # ── DataFrame API ───────────────────────────────────────────────────────
 

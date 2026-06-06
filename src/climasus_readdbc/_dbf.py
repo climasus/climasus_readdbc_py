@@ -13,6 +13,7 @@ Reference:
 from __future__ import annotations
 
 import struct
+import warnings
 from typing import Any
 
 
@@ -71,6 +72,11 @@ class _Field:
 
 def _parse_fields(data: bytes | memoryview, header_size: int) -> list[_Field]:
     """Extract field descriptors from the DBF header."""
+    if header_size > len(data):
+        raise DBFError(
+            f"Corrupt DBF: header_size={header_size} exceeds file length {len(data)}."
+        )
+
     fields: list[_Field] = []
     offset = 32
     while offset < header_size - 1:
@@ -97,6 +103,37 @@ def _parse_value(raw: bytes, field: _Field, encoding: str) -> Any:
         return None
     # Return all values as strings — let the caller decide types.
     return text
+
+
+def _unique_field_names(fields: list[_Field]) -> list[str]:
+    """Return DBF field names with collision-safe suffixes."""
+    seen: dict[str, int] = {}
+    unique_names: list[str] = []
+    for field in fields:
+        name = field.name
+        if name not in seen:
+            seen[name] = 0
+            unique_names.append(name)
+            continue
+
+        seen[name] += 1
+        candidate = f"{name}_{seen[name]}"
+        while candidate in seen:
+            seen[name] += 1
+            candidate = f"{name}_{seen[name]}"
+        seen[candidate] = 0
+        unique_names.append(candidate)
+    return unique_names
+
+
+def _warn_if_truncated(n_records: int, actual_records: int) -> None:
+    if actual_records < n_records:
+        warnings.warn(
+            f"DBF header declares {n_records} records but only {actual_records} "
+            "were readable. The file may be truncated or corrupt.",
+            UserWarning,
+            stacklevel=3,
+        )
 
 
 # ── Public API ──────────────────────────────────────────────────────────
@@ -163,6 +200,7 @@ def read_dbf_records(
     # even if n_records in the header is wrong.
     max_records = (len(data) - data_start) // record_size
     actual_records = min(n_records, max_records)
+    _warn_if_truncated(n_records, actual_records)
 
     for i in range(actual_records):
         rec_offset = data_start + i * record_size
@@ -235,17 +273,7 @@ def read_dbf_columns(
     if record_size == 0:
         raise DBFError("invalid record_size 0 in DBF header")
 
-    # Handle duplicate field names by appending a suffix.
-    seen: dict[str, int] = {}
-    unique_names: list[str] = []
-    for f in fields:
-        if f.name in seen:
-            seen[f.name] += 1
-            unique = f"{f.name}_{seen[f.name]}"
-            unique_names.append(unique)
-        else:
-            seen[f.name] = 0
-            unique_names.append(f.name)
+    unique_names = _unique_field_names(fields)
 
     columns: dict[str, list[Any]] = {name: [] for name in unique_names}
     field_specs = [
@@ -256,6 +284,7 @@ def read_dbf_columns(
     data_start = header_size
     max_records = (len(data) - data_start) // record_size
     actual_records = min(n_records, max_records)
+    _warn_if_truncated(n_records, actual_records)
 
     for i in range(actual_records):
         rec_offset = data_start + i * record_size

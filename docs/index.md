@@ -1,18 +1,18 @@
 # climasus_readdbc_py
 
-Leitor puro-Python para arquivos `.dbc` do DATASUS — formato dBASE III com compressão PKWARE blast. Sem dependências C, sem compilador necessário.
+Leitor de arquivos `.dbc` do DATASUS, formato dBASE III com compressao PKWARE blast. Usa backend Cython nativo quando disponivel (mais rapido) com fallback automatico para Python puro, sem compilador necessario para usuarios de wheels.
 
 [![PyPI version](https://img.shields.io/pypi/v/climasus_readdbc_py.svg)](https://pypi.org/project/climasus_readdbc_py/)
 [![Python Versions](https://img.shields.io/pypi/pyversions/climasus_readdbc_py.svg)](https://pypi.org/project/climasus_readdbc_py/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 
-## Instalação
+## Instalacao
 
 ```bash
 pip install climasus_readdbc_py
 ```
 
-## Uso rápido
+## Uso rapido
 
 ```python
 import climasus_readdbc_py

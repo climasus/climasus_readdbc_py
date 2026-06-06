@@ -37,6 +37,7 @@ if _SRC.is_dir() and str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
 import climasus_readdbc_py as readdbc  # noqa: E402
+from climasus_readdbc._blast import BACKEND  # noqa: E402
 from climasus_readdbc._dbf import read_dbf_columns  # noqa: E402
 
 
@@ -132,6 +133,7 @@ def _bench_file(path: Path, repeats: int, baselines: bool) -> dict:
     total_s = summary["total"]
     record = {
         "file": path.name,
+        "backend": BACKEND,
         "size_mb": round(raw_size / 1_048_576, 3),
         "rows": n_rows,
         "cols": n_cols,
@@ -171,6 +173,8 @@ def _bench_file(path: Path, repeats: int, baselines: bool) -> dict:
 def _print_markdown(records: list[dict], baselines: bool) -> None:
     print()
     print(f"# Benchmark climasus_readdbc_py v{readdbc.__version__}")
+    print()
+    print(f"Backend ativo: `{BACKEND}`.")
     print()
     print("Mediana de N repeticoes por arquivo. Tempos em segundos.")
     print()

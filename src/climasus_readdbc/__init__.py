@@ -53,6 +53,7 @@ class DBCError(Exception):
 
 
 _CRC_SIZE = 4  # padding / CRC32 between header and compressed stream
+_DEFAULT_MAX_DBC_OUTPUT = 128 * 1024 * 1024
 
 
 def _dbf_expected_size(data: bytes) -> int:
@@ -72,6 +73,16 @@ def _is_plain_dbf(data: bytes) -> bool:
     expected = _dbf_expected_size(data)
     # Allow tolerance for trailing EOF marker (0x1A) or minor padding.
     return expected > 0 and abs(len(data) - expected) <= 512
+
+
+def _validate_encoding(encoding: str) -> None:
+    try:
+        "".encode(encoding)
+    except LookupError:
+        raise DBFError(
+            f"Unknown encoding: {encoding!r}. Use a valid Python codec name "
+            "(e.g. 'latin1', 'utf-8')."
+        ) from None
 
 
 def dbc_to_dbf(data: bytes) -> bytes:
@@ -115,9 +126,12 @@ def dbc_to_dbf(data: bytes) -> bytes:
     # Compressed record data starts after the header + 4-byte CRC/padding.
     compressed_offset = header_size + _CRC_SIZE
     compressed = data[compressed_offset:]
+    expected_size = _dbf_expected_size(data)
+    expected_record_data = max(0, expected_size - header_size)
+    max_output_bytes = max(_DEFAULT_MAX_DBC_OUTPUT, expected_record_data + 512)
 
     try:
-        record_data = blast_decompress(compressed)
+        record_data = blast_decompress(compressed, max_output_bytes=max_output_bytes)
     except BlastError as e:
         raise DBCError(f"blast decompression failed: {e}") from e
 
@@ -154,6 +168,8 @@ def read_dbc(
         >>> print(df.shape)
         (n_records, n_fields)
     """
+    _validate_encoding(encoding)
+
     if isinstance(source, (str, Path)):
         with open(source, "rb") as f:
             raw = f.read()
@@ -191,6 +207,8 @@ def read_dbf(
         >>> list(df.columns)[:3]
         ['CAMPO1', 'CAMPO2', 'CAMPO3']
     """
+    _validate_encoding(encoding)
+
     if isinstance(source, (str, Path)):
         with open(source, "rb") as f:
             raw = f.read()

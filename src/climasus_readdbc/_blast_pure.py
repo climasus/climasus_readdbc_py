@@ -15,6 +15,7 @@ from __future__ import annotations
 
 _MAXBITS = 13
 _MAXWIN = 4096
+_DEFAULT_MAX_OUTPUT = 128 * 1024 * 1024
 
 # ── Packed Huffman code lengths (from blast.c) ──────────────────────────
 # Each byte encodes (count, bit-length): count = (byte >> 4) + 1,
@@ -185,7 +186,20 @@ class _BitReader:
 
 # ── Public API ──────────────────────────────────────────────────────────
 
-def blast_decompress(data: bytes | memoryview) -> bytes:
+def _append_checked(output: bytearray, value: int, max_output_bytes: int) -> None:
+    output.append(value)
+    if len(output) > max_output_bytes:
+        raise BlastError(
+            f"Decompressed output exceeded {max_output_bytes} bytes. "
+            "File may be corrupt or malicious. Use max_output_bytes= to increase the limit."
+        )
+
+
+def blast_decompress(
+    data: bytes | memoryview,
+    *,
+    max_output_bytes: int = _DEFAULT_MAX_OUTPUT,
+) -> bytes:
     """Descomprime um fluxo PKWare DCL Implode (blast / explode).
 
     Implementação pura em Python do descompressor blast de Mark Adler
@@ -250,7 +264,7 @@ def blast_decompress(data: bytes | memoryview) -> bytes:
                 src = (wnext - dist) % _MAXWIN
                 b = window[src]
                 window[wnext] = b
-                output.append(b)
+                _append_checked(output, b, max_output_bytes)
                 wnext += 1
                 if wnext == _MAXWIN:
                     wnext = 0
@@ -259,7 +273,7 @@ def blast_decompress(data: bytes | memoryview) -> bytes:
             # ── Literal byte ───────────────────────────────────────────
             sym = reader.decode(_lit_count, _lit_symbol) if lit else reader.bits(8)
             window[wnext] = sym
-            output.append(sym)
+            _append_checked(output, sym, max_output_bytes)
             wnext += 1
             if wnext == _MAXWIN:
                 wnext = 0

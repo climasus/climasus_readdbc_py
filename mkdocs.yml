@@ -1,5 +1,5 @@
 site_name: climasus_readdbc_py
-site_description: Pure-Python DBC/DBF reader for DATASUS files
+site_description: "High-performance DBC reader for DATASUS files (Cython + Python pure fallback)"
 site_url: https://climasus.github.io/climasus_readdbc_py/
 repo_url: https://github.com/climasus/climasus_readdbc_py
 repo_name: climasus/climasus_readdbc_py
@@ -101,7 +101,7 @@ extra:
     - icon: fontawesome/brands/python
       link: https://pypi.org/project/climasus_readdbc_py/
 
-copyright: "© 2024 CLIMA-SUS — MIT License"
+copyright: "© 2026 CLIMA-SUS - MIT License"
 
 # ---------------------------------------------------------------------------
 # Navigation
@@ -110,4 +110,6 @@ nav:
   - Início: index.md
   - Instalação: installation.md
   - Uso: usage.md
-  - Referência da API: reference/
+  - Referência da API: api-reference.md
+  - Módulos: reference/
+  - Performance: dev/perf/

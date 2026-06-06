@@ -77,6 +77,11 @@ class TestBlastDecompress:
         result = blast_decompress(mv)
         assert result == b"AIAIAIAIAIAIA"
 
+    def test_max_output_bytes_raises(self):
+        compressed = bytes.fromhex("00048224258f807f")
+        with pytest.raises(BlastError, match="Decompressed output exceeded 4 bytes"):
+            blast_decompress(compressed, max_output_bytes=4)
+
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

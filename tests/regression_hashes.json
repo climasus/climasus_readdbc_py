@@ -1,5 +1,5 @@
 {
-  "generated_from_version": "0.2.1",
+  "generated_from_version": "1.0.0",
   "records": [
     {
       "dbc_size": 641046,
@@ -14,10 +14,22 @@
       "file": "DORR2023.dbc"
     },
     {
+      "dbc_size": 27790415,
+      "dbf_sha256": "0aa5a7fe894ccd442305797bc9cca05912971b27c9b4c8e77cdc270237dcf2b0",
+      "dbf_size": 163811288,
+      "file": "DOSP2023.dbc"
+    },
+    {
       "dbc_size": 349244,
       "dbf_sha256": "e3b3ffa27a4265e95723ba249011f5d950a354767a50ccc0afee10daf02a547f",
       "dbf_size": 3326917,
       "file": "RDRR2301.dbc"
+    },
+    {
+      "dbc_size": 16427028,
+      "dbf_sha256": "c54a6217666d0255893e1ee03d983eefcf70922d9a5ff320359a5b12517ddb72",
+      "dbf_size": 147581599,
+      "file": "RDSP2301.dbc"
     }
   ],
   "samples_dir": "dados/ftp_datasus_samples"

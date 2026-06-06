@@ -11,10 +11,14 @@ import mkdocs_gen_files
 
 ROOT = Path(__file__).parent.parent
 SRC = ROOT / "src"
+PUBLIC_SRC = SRC / "climasus_readdbc_py"
 
 nav = mkdocs_gen_files.Nav()
 
-for path in sorted(SRC.rglob("*.py")):
+for path in sorted(PUBLIC_SRC.rglob("*.py")):
+    if path.stem.startswith("_"):
+        continue
+
     module_path = path.relative_to(SRC).with_suffix("")
     doc_path = path.relative_to(SRC).with_suffix(".md")
     full_doc_path = Path("reference", doc_path)

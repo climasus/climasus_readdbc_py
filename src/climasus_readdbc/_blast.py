@@ -8,22 +8,22 @@ from __future__ import annotations
 
 try:
     from climasus_readdbc._blast_native import (  # type: ignore[import-not-found]
-        _DISTLEN,
-        _LENLEN,
-        _LITLEN,
+        _DISTLEN,  # noqa: F401
+        _LENLEN,  # noqa: F401
+        _LITLEN,  # noqa: F401
         BlastError,
-        _construct,
+        _construct,  # noqa: F401
         blast_decompress,
     )
 
     BACKEND = "native"
 except ImportError:
     from climasus_readdbc._blast_pure import (
-        _DISTLEN,
-        _LENLEN,
-        _LITLEN,
+        _DISTLEN,  # noqa: F401
+        _LENLEN,  # noqa: F401
+        _LITLEN,  # noqa: F401
         BlastError,
-        _construct,
+        _construct,  # noqa: F401
         blast_decompress,
     )
 
@@ -33,8 +33,4 @@ __all__ = [
     "BACKEND",
     "BlastError",
     "blast_decompress",
-    "_construct",
-    "_LITLEN",
-    "_LENLEN",
-    "_DISTLEN",
 ]

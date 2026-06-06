@@ -4,6 +4,8 @@
 __pycache__/
 *.py[cod]
 *.egg-info/
+*.pyd
+*.so
 dist/
 build/
 *.whl
@@ -15,6 +17,15 @@ venv/
 # Dados e cache
 output/
 dados/
+!dados/
+dados/*
+!dados/ftp_datasus_samples/
+dados/ftp_datasus_samples/*
+!dados/ftp_datasus_samples/DNRR2022.dbc
+!dados/ftp_datasus_samples/DORR2023.dbc
+!dados/ftp_datasus_samples/DOSP2023.dbc
+!dados/ftp_datasus_samples/RDRR2301.dbc
+!dados/ftp_datasus_samples/RDSP2301.dbc
 *.parquet
 
 # Configuração local
@@ -43,3 +54,6 @@ site/
 # Assets fetched do design-system em CI (não versionar)
 docs/assets/climasus.css
 docs/assets/logo.png
+
+# Cython generated locally during editable builds
+src/climasus_readdbc/_blast_native.c

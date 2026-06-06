@@ -21,7 +21,7 @@ maintainers = [
 ]
 keywords = ["datasus", "dbc", "dbf", "sus", "blast", "pkware"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
@@ -34,12 +34,26 @@ classifiers = [
 dependencies = ["pandas>=2.0"]
 
 [project.urls]
-Homepage = "https://github.com/climasus/climasus_readdbc_py"
+Homepage = "https://climasus.github.io/climasus_readdbc_py/"
 Repository = "https://github.com/climasus/climasus_readdbc_py"
+Documentation = "https://climasus.github.io/climasus_readdbc_py/"
+Changelog = "https://github.com/climasus/climasus_readdbc_py/blob/main/CHANGELOG.md"
 "Bug Tracker" = "https://github.com/climasus/climasus_readdbc_py/issues"
 
 [project.optional-dependencies]
-dev = ["pytest>=7.0"]
+dev = [
+    "pytest>=8",
+    "pytest-cov",
+    "ruff>=0.4",
+    "mypy>=1.9",
+    "coverage[toml]",
+    "Cython>=3.0",
+    "mkdocs-material",
+    "mkdocs-gen-files",
+    "mkdocs-literate-nav",
+    "mkdocs-section-index",
+    "mkdocstrings[python]",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -51,12 +65,14 @@ pythonpath = ["src"]
 [tool.ruff]
 target-version = "py310"
 line-length = 100
-select = ["E", "F", "I", "W", "UP"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
 
 [tool.cibuildwheel]
 build = "cp310-* cp311-* cp312-* cp313-*"
 skip = "*-musllinux* *-win32 *-manylinux_i686"
-test-command = "pytest {project}/tests/test_blast.py {project}/tests/test_backend_selection.py -v"
+test-command = "pytest {project}/tests/test_blast.py {project}/tests/test_backend_selection.py {project}/tests/test_regression_byte_parity.py -v"
 test-requires = "pytest"
 
 [tool.cibuildwheel.linux]

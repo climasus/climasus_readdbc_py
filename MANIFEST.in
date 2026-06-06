@@ -1,0 +1,6 @@
+include LICENSE
+include README.md
+include setup.py
+include pyproject.toml
+recursive-include src/climasus_readdbc *.py *.pyx *.c
+recursive-include src/climasus_readdbc_py *.py
