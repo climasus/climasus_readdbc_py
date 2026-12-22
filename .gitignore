@@ -57,3 +57,86 @@ docs/assets/logo.png
 
 # Cython generated locally during editable builds
 src/climasus_readdbc/_blast_native.c
+
+# ---- PLANO-009: dado, saida e ambiente nao sobem ----
+# Saida, evidencia e cache: nada de dentro sobe.
+out/
+output/
+outputs/
+resultados/
+saida/
+saidas/
+evidencias/
+.cache/
+cache/
+
+# Dado: o conteudo nao sobe. A forma "pasta/**" e o que permite as excecoes;
+# com "pasta/" o git nem desce na pasta e nenhuma excecao funciona.
+data/**
+dados/**
+!data/**/
+!dados/**/
+
+# Excecao: codigo, texto e configuracao sobem mesmo dentro de pasta de dado.
+!**/.gitkeep
+!data/**/*.py
+!data/**/*.R
+!data/**/*.r
+!data/**/*.md
+!data/**/*.toml
+!data/**/*.yml
+!data/**/*.yaml
+!dados/**/*.py
+!dados/**/*.R
+!dados/**/*.r
+!dados/**/*.md
+!dados/**/*.toml
+!dados/**/*.yml
+!dados/**/*.yaml
+
+# Arquivo de dado nao sobe, esteja onde estiver.
+*.parquet
+*.duckdb
+*.rds
+*.RData
+*.nc
+*.nc4
+*.tif
+*.tiff
+*.pmtiles
+*.mbtiles
+*.shp
+*.dbf
+*.shx
+*.prj
+*.cpg
+*.zip
+*.7z
+*.tar
+*.gz
+
+# Excecao: recurso que vive dentro do pacote e sem o qual ele nao roda.
+!**/assets/**
+!**/www/**
+!**/dados_demo/**
+!**/exemplo/**
+!**/fixtures/**
+!**/tests/**
+
+# Excecao deste projeto.
+!dados/ftp_datasus_samples/**
+
+# Ambiente e cache de ferramenta.
+.venv/
+venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.next/
+.quarto/
+renv/library/
+*.egg-info/
+# ---- fim PLANO-009 ----
