@@ -140,3 +140,18 @@ __pycache__/
 renv/library/
 *.egg-info/
 # ---- fim PLANO-009 ----
+
+# ---- Segredo nunca sobe ----
+# O portao (conferir_commit.py) barra estes nomes, mas barrar na regra e melhor:
+# o portao e a ultima defesa, nao a primeira. O ambidata ia comitar tokens.md.
+.env
+.env.*
+!.env.example
+.mcp.json
+tokens.md
+segredo.key
+.netrc
+credentials.json
+service-account.json
+*.pem
+.claude/settings.local.json
