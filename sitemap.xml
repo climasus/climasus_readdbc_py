@@ -2,66 +2,66 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://climasus.github.io/climasus_readdbc_py/</loc>
-         <lastmod>2026-06-06</lastmod>
+         <lastmod>2026-12-23</lastmod>
     </url>
     <url>
          <loc>https://climasus.github.io/climasus_readdbc_py/api-reference/</loc>
-         <lastmod>2026-06-06</lastmod>
+         <lastmod>2026-12-23</lastmod>
     </url>
     <url>
          <loc>https://climasus.github.io/climasus_readdbc_py/installation/</loc>
-         <lastmod>2026-06-06</lastmod>
+         <lastmod>2026-12-23</lastmod>
     </url>
     <url>
          <loc>https://climasus.github.io/climasus_readdbc_py/usage/</loc>
-         <lastmod>2026-06-06</lastmod>
+         <lastmod>2026-12-23</lastmod>
     </url>
     <url>
          <loc>https://climasus.github.io/climasus_readdbc_py/dev/perf/perf-after-blast-profile/</loc>
-         <lastmod>2026-06-06</lastmod>
+         <lastmod>2026-12-23</lastmod>
     </url>
     <url>
          <loc>https://climasus.github.io/climasus_readdbc_py/dev/perf/perf-baseline-v0.2.1/</loc>
-         <lastmod>2026-06-06</lastmod>
+         <lastmod>2026-12-23</lastmod>
     </url>
     <url>
          <loc>https://climasus.github.io/climasus_readdbc_py/dev/perf/perf-compare-pysus/</loc>
-         <lastmod>2026-06-06</lastmod>
+         <lastmod>2026-12-23</lastmod>
     </url>
     <url>
          <loc>https://climasus.github.io/climasus_readdbc_py/dev/perf/perf-cython-7.0-mirrored/</loc>
-         <lastmod>2026-06-06</lastmod>
+         <lastmod>2026-12-23</lastmod>
     </url>
     <url>
          <loc>https://climasus.github.io/climasus_readdbc_py/dev/perf/perf-cython-7.1-buffers/</loc>
-         <lastmod>2026-06-06</lastmod>
+         <lastmod>2026-12-23</lastmod>
     </url>
     <url>
          <loc>https://climasus.github.io/climasus_readdbc_py/dev/perf/perf-cython-7.2-bit-reader/</loc>
-         <lastmod>2026-06-06</lastmod>
+         <lastmod>2026-12-23</lastmod>
     </url>
     <url>
          <loc>https://climasus.github.io/climasus_readdbc_py/dev/perf/perf-cython-7.3-huffman-arrays/</loc>
-         <lastmod>2026-06-06</lastmod>
+         <lastmod>2026-12-23</lastmod>
     </url>
     <url>
          <loc>https://climasus.github.io/climasus_readdbc_py/dev/perf/perf-cython-7.4-lz77-window/</loc>
-         <lastmod>2026-06-06</lastmod>
+         <lastmod>2026-12-23</lastmod>
     </url>
     <url>
          <loc>https://climasus.github.io/climasus_readdbc_py/dev/perf/perf-cython-7.5-cfunc/</loc>
-         <lastmod>2026-06-06</lastmod>
+         <lastmod>2026-12-23</lastmod>
     </url>
     <url>
          <loc>https://climasus.github.io/climasus_readdbc_py/dev/perf/perf-d-dbf-inline-parse/</loc>
-         <lastmod>2026-06-06</lastmod>
+         <lastmod>2026-12-23</lastmod>
     </url>
     <url>
          <loc>https://climasus.github.io/climasus_readdbc_py/dev/perf/perf-v1.0.0/</loc>
-         <lastmod>2026-06-06</lastmod>
+         <lastmod>2026-12-23</lastmod>
     </url>
     <url>
          <loc>https://climasus.github.io/climasus_readdbc_py/reference/SUMMARY/</loc>
-         <lastmod>2026-06-06</lastmod>
+         <lastmod>2026-12-23</lastmod>
     </url>
 </urlset>
